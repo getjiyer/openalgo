@@ -30,7 +30,13 @@
                 loginStatus.classList.remove('alert-info');
                 loginStatus.classList.add('alert-success');
                 loginStatus.querySelector('span').textContent = 'Login successful';
-                window.location.href = '/auth/broker';
+
+                // Redirect based on analyze mode
+                if (data.analyze_mode) {
+                    window.location.href = '/dashboard';
+                } else {
+                    window.location.href = '/auth/broker';
+                }
             }
         } catch (error) {
             loginStatus.classList.remove('alert-info');

@@ -201,6 +201,28 @@
     </div>
 </div>
 
+{% if session.broker == 'backtest' %}
+<!-- Backtesting Section -->
+<div class="mb-6 md:mb-8">
+    <h2 class="text-xl md:text-2xl font-semibold text-base-content mb-4 md:mb-6">Backtesting</h2>
+    <div class="card bg-base-100 shadow-lg">
+        <div class="card-body">
+            <h3 class="card-title">Upload Backtesting Data</h3>
+            <p class="text-base-content/60">Upload a CSV file with your backtesting data to analyze your strategies.</p>
+            <form action="{{ url_for('backtesting_bp.upload_file') }}" method="post" enctype="multipart/form-data" class="mt-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="form-control">
+                    <input type="file" name="file" class="file-input file-input-bordered w-full max-w-xs" />
+                </div>
+                <div class="form-control mt-4">
+                    <button type="submit" class="btn btn-primary w-full max-w-xs">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 <script>
 // Master Contract Status LED Controller
 class MasterContractStatus {

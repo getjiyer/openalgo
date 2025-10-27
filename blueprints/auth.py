@@ -4,11 +4,11 @@ from extensions import socketio
 import os
 from database.auth_db import upsert_auth, auth_cache, feed_token_cache
 from database.user_db import authenticate_user, User, db_session, find_user_by_username, find_user_by_email  # Import the function
-from database.settings_db import get_smtp_settings, set_smtp_settings
+from database.settings_db import get_analyze_mode, get_smtp_settings, set_smtp_settings
 from utils.email_utils import send_test_email, send_password_reset_email
 from utils.email_debug import debug_smtp_connection
 import re
-from utils.session import check_session_validity
+from utils.session import check_session_validity, set_session_login_time
 import secrets
 from utils.logging import get_logger
 
@@ -48,8 +48,17 @@ def login():
         if authenticate_user(username, password):
             session['user'] = username  # Set the username in the session
             logger.info(f"Login success for user: {username}")
-            # Redirect to broker login without marking as fully logged in
-            return jsonify({'status': 'success'}), 200
+
+            # If in analyze mode, bypass broker login
+            if get_analyze_mode():
+                session['logged_in'] = True
+                session['broker'] = 'backtest'
+                set_session_login_time()  # Set session start time
+                logger.info(f"Analyze mode is ON. Bypassing broker login for user: {username}")
+                return jsonify({'status': 'success', 'analyze_mode': True}), 200
+            else:
+                # Redirect to broker login without marking as fully logged in
+                return jsonify({'status': 'success', 'analyze_mode': False}), 200
         else:
             return jsonify({'status': 'error', 'message': 'Invalid credentials'}), 401
 
