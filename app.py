@@ -41,6 +41,7 @@ from blueprints.python_strategy import python_strategy_bp  # Import the python s
 from blueprints.telegram import telegram_bp  # Import the telegram blueprint
 from blueprints.security import security_bp  # Import the security blueprint
 from blueprints.sandbox import sandbox_bp  # Import the sandbox blueprint
+from blueprints.backtesting import backtesting_bp
 from services.telegram_bot_service import telegram_bot_service
 from database.telegram_db import get_bot_config
 
@@ -181,6 +182,7 @@ def create_app():
     app.register_blueprint(telegram_bp)  # Register Telegram blueprint
     app.register_blueprint(security_bp)  # Register Security blueprint
     app.register_blueprint(sandbox_bp)  # Register Sandbox blueprint
+    app.register_blueprint(backtesting_bp)  # Register Backtesting blueprint
 
 
     # Exempt webhook endpoints from CSRF protection after app initialization
@@ -348,6 +350,13 @@ app = create_app()
 # Explicitly call the setup environment function
 setup_environment(app)
 
+# Sync analyze mode from .env to database at startup
+with app.app_context():
+    from database.settings_db import set_analyze_mode
+    analyze_mode_env = os.getenv('ANALYZE_MODE', 'False').lower() in ('true', '1', 't')
+    set_analyze_mode(analyze_mode_env)
+    logger.info(f"Synchronized analyze mode from .env to database: {'ON' if analyze_mode_env else 'OFF'}")
+
 # Auto-start execution engine and squareoff scheduler if in analyzer mode (parallel startup)
 with app.app_context():
     try:
@@ -458,4 +467,4 @@ if __name__ == '__main__':
         url = f"http://{host_ip}:{port}"
         log_startup_banner(logger, "OpenAlgo is running!", url)
 
-    socketio.run(app, host=host_ip, port=port, debug=debug)
+    socketio.run(app, host=host_ip, port=port, debug=debug, allow_unsafe_werkzeug=True)

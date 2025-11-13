@@ -1,0 +1,57 @@
+{
+  "platform": "Linux",
+  "python_version": "3.12.12 (main, Oct 10 2025, 18:25:30) [GCC 13.3.0]",
+  "timestamp": "2025-10-27T19:06:20.035773",
+  "tests": [
+    {
+      "test": "CSRF_ENABLED in .env",
+      "passed": true,
+      "details": "Value: TRUE"
+    },
+    {
+      "test": "CSRF_TIME_LIMIT in .env",
+      "passed": true,
+      "details": "Value: "
+    },
+    {
+      "test": "Server accessible",
+      "passed": true,
+      "details": "Status: 200"
+    },
+    {
+      "test": "CSRF meta tag present",
+      "passed": false,
+      "details": ""
+    },
+    {
+      "test": "CSRF input field present",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "test": "CSRF token extracted",
+      "passed": true,
+      "details": "Token length: 91"
+    },
+    {
+      "test": "Form protected without CSRF",
+      "passed": true,
+      "details": "Status: 400"
+    },
+    {
+      "test": "API endpoint CSRF exempt",
+      "passed": true,
+      "details": "Status: 404"
+    },
+    {
+      "test": "Path handling on Linux",
+      "passed": true,
+      "details": "/app/.env"
+    },
+    {
+      "test": "Unix line endings compatible",
+      "passed": true,
+      "details": "LF endings found"
+    }
+  ]
+}
